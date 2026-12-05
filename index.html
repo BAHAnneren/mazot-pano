@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeneratör Mazot Panosu</title>
+<style>
+/* Kontrol odası panosu: koyu zemin, iki büyük tank, durum rengi tek bakışta okunur. */
+:root{--bg:#0e1419;--panel:#161f27;--line:#25313c;--ink:#e8eef3;--mute:#8a99a6;
+--yesil:#2fbf71;--sari:#f2b705;--kirmizi:#e5383b;--gri:#56636e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,3vw,40px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(20px,2.4vw,32px);font-weight:600;letter-spacing:.01em}
+.btns{display:flex;gap:8px}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+header button{white-space:nowrap}@media(max-width:480px){header button{padding:8px 10px;font-size:14px}h1{font-size:18px}}
+button:hover{border-color:var(--mute)}button:focus-visible,input:focus-visible{outline:3px solid #5aa9e6;outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.5vw,36px);padding:clamp(16px,3vw,40px)}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
+.kart{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;transition:border-color .4s}
+.ad{grid-column:1/-1;font-size:clamp(22px,2.8vw,40px);font-weight:600}
+.tank{position:relative;width:clamp(90px,11vw,170px);height:clamp(200px,42vh,460px);border:4px solid var(--line);border-radius:16px;overflow:hidden;background:#0b1015}
+.dolu{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--gri);transition:height 1s ease,background .4s}
+.tank i{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.35)}
+.tank b{position:absolute;right:6px;font:600 12px/1 sans-serif;color:rgba(255,255,255,.6);transform:translateY(-120%)}
+.oran{font-size:clamp(56px,9vw,150px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.durum{display:inline-block;margin-top:14px;font-size:clamp(18px,2.2vw,32px);font-weight:700;padding:6px 18px;border-radius:999px;background:var(--gri);color:#fff}
+.alt{margin-top:12px;color:var(--mute);font-size:15px}
+.kart[data-s=yesil]{border-color:var(--yesil)}.kart[data-s=yesil] .dolu,.kart[data-s=yesil] .durum{background:var(--yesil)}
+.kart[data-s=sari]{border-color:var(--sari)}.kart[data-s=sari] .dolu,.kart[data-s=sari] .durum{background:var(--sari);color:#1b1400}
+.kart[data-s=kirmizi]{border-color:var(--kirmizi);animation:yanip .9s steps(1) infinite}.kart[data-s=kirmizi] .dolu,.kart[data-s=kirmizi] .durum{background:var(--kirmizi)}
+.kart[data-s=veri_yok] .oran{color:var(--gri)}
+@keyframes yanip{50%{background:#4a1416}}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px clamp(16px,3vw,40px);border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+#hata{color:#ff8a8a}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 6px;font-size:22px}dialog p{margin:0 0 16px;color:var(--mute);font-size:14px}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=password],input[type=number]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0b1015;border:1px solid var(--line);border-radius:8px;padding:10px}
+.sat{display:flex;gap:10px}.sat>div{flex:1}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--ink)}
+.chk input{width:20px;height:20px}
+.ana{background:#1f6fb2;border-color:#1f6fb2;width:100%;margin-top:18px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jeneratör Mazot Durumu</h1>
+  <div class="btns">
+    <button id="tamEkran" type="button">Tam ekran</button>
+    <button id="ayarBtn" type="button">Ayarlar</button>
+  </div>
+</header>
+<main id="kartlar"></main>
+<footer>
+  <span id="son">Son güncelleme: —</span>
+  <span id="hata"></span>
+  <span id="baglanti">Bağlantı: bekleniyor</span>
+</footer>
+
+<dialog id="ayar">
+  <form id="ayarForm" method="dialog">
+    <h2>Rainbow girişi</h2>
+    <p>Datakom Rainbow kullanıcı bilgileri. Bu tarayıcıda saklanır, başka yere gönderilmez (yalnızca Datakom'a). Mümkünse sadece görüntüleme yetkili ayrı bir kullanıcı kullanın.</p>
+    <label for="kAdi">Kullanıcı adı</label>
+    <input id="kAdi" type="text" autocomplete="username" required>
+    <label for="sifre">Şifre</label>
+    <input id="sifre" type="password" autocomplete="current-password">
+    <div class="sat">
+      <div><label for="yesilMin">Yeşil en az (%)</label><input id="yesilMin" type="number" min="0" max="100" step="1"></div>
+      <div><label for="sariMin">Sarı en az (%)</label><input id="sariMin" type="number" min="0" max="100" step="1"></div>
+    </div>
+    <button class="ana" type="submit">Bağlan</button>
+  </form>
+</dialog>
+
+<script>
+{
+// ---- Ayarlar ----
+const JENERATORLER = [{did:22766, ad:'Sol Jeneratör'}, {did:22888, ad:'Sağ Jeneratör'}];
+const ESKI_SN = 900;           // bu süreden eski veri "VERİ YOK" sayılır
+const ETIKET = {yesil:'NORMAL', sari:'AZALIYOR', kirmizi:'KRİTİK', veri_yok:'VERİ YOK'};
+
+const $ = id => document.getElementById(id);
+const sakla = {
+  oku(){ try{ return JSON.parse(localStorage.getItem('mazotPano')||'{}'); }catch(e){ return {}; } },
+  yaz(o){ try{ localStorage.setItem('mazotPano', JSON.stringify(o)); }catch(e){} },
+  sil(){ try{ localStorage.removeItem('mazotPano'); }catch(e){} }
+};
+let ayar = Object.assign({yesilMin:50, sariMin:25}, sakla.oku());
+const okumalar = {};  // did -> {pct, t}
+let sesCtx = null;
+
+// ---- Kartlar ----
+$('kartlar').innerHTML = JENERATORLER.map(j => `
+  <section class="kart" data-s="veri_yok" id="k${j.did}">
+    <div class="ad"></div>
+    <div class="tank"><div class="dolu"></div></div>
+    <div><div class="oran">—</div><div class="durum">VERİ YOK</div><div class="alt"></div></div>
+  </section>`).join('');
+JENERATORLER.forEach(j => { const k = $('k'+j.did); k.querySelector('.ad').textContent = j.ad; });
+
+function cizgileriKoy(){
+  document.querySelectorAll('.tank').forEach(t => {
+    t.querySelectorAll('i,b').forEach(e => e.remove());
+    [ayar.yesilMin, ayar.sariMin].forEach(v => {
+      const i = document.createElement('i'); i.style.bottom = v+'%';
+      const b = document.createElement('b'); b.style.bottom = v+'%'; b.textContent = '%'+v;
+      t.append(i, b);
+    });
+  });
+}
+
+function sinifla(pct){
+  if(pct == null || Number.isNaN(pct)) return 'veri_yok';
+  if(pct >= ayar.yesilMin) return 'yesil';
+  if(pct >= ayar.sariMin) return 'sari';
+  return 'kirmizi';
+}
+const fmt = new Intl.NumberFormat('tr-TR', {minimumFractionDigits:1, maximumFractionDigits:1});
+const saat = t => new Date(t).toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+
+function ciz(){
+  const simdi = Date.now(); let kritik = false;
+  for(const j of JENERATORLER){
+    const o = okumalar[j.did];
+    const taze = o && (simdi - o.t) <= ESKI_SN*1000;
+    const pct = taze ? o.pct : null;
+    const s = sinifla(pct); if(s === 'kirmizi') kritik = true;
+    const k = $('k'+j.did);
+    k.dataset.s = s;
+    k.querySelector('.oran').textContent = pct == null ? '—' : '%' + fmt.format(pct);
+    k.querySelector('.durum').textContent = ETIKET[s];
+    k.querySelector('.dolu').style.height = (pct == null ? 0 : Math.max(0, Math.min(100, pct))) + '%';
+    k.querySelector('.alt').textContent = o ? 'Okuma: ' + saat(o.t) : 'Henüz veri gelmedi';
+  }
+  if(kritik) bip();
+}
+
+let sonBip = 0;
+function bip(){
+  if(!sesCtx || Date.now() - sonBip < 30000) return;
+  sonBip = Date.now();
+  try{
+    [0, .35, .7].forEach(gec => {
+      const o = sesCtx.createOscillator(), g = sesCtx.createGain();
+      o.frequency.value = 880; g.gain.value = .25;
+      o.connect(g); g.connect(sesCtx.destination);
+      o.start(sesCtx.currentTime + gec); o.stop(sesCtx.currentTime + gec + .2);
+    });
+  }catch(e){}
+}
+
+// ---- Datakom'a doğrudan bağlantı (tarayıcı) ----
+const WSS = 'wss://rm.datakom.com.tr:464';
+const SORGU_SN = 120;
+const PENCERE_MS = 24*3600*1000;
+let ws = null, rootId = null, sorguZamani = null, yenidenZamani = null;
+
+function durumYaz(b, hata){ $('baglanti').textContent = 'Bağlantı: ' + b; $('hata').textContent = hata || ''; }
+function fedaiToplam(js){ let t = 0; const re = /Rakam\s*\+?=\s*(-?\d+)/g; let m; while((m = re.exec(js))) t += parseInt(m[1], 10); return t; }
+function rprsCoz(buf){
+  const v = new DataView(buf);
+  if(buf.byteLength < 516) return null;
+  const four = String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3));
+  if(four !== 'RPRS') return null;
+  const usrTag = v.getInt32(8, true), satir = v.getInt32(24, true), deger = v.getInt32(28, true);
+  if(usrTag !== 77 || deger < 1) return null;
+  let i = 516; const sonuc = {};
+  for(let r = 0; r < satir && i + 8 + deger*4 <= buf.byteLength; r++){
+    const xid = v.getInt32(i, true); i += 8;
+    const pct = v.getFloat32(i, true); i += deger*4;
+    sonuc[Math.floor(xid/100)] = Number.isNaN(pct) ? null : Math.round(pct*10)/10;
+  }
+  return sonuc;
+}
+function sorguGonder(){
+  if(!ws || ws.readyState !== 1 || rootId == null) return;
+  const now = Date.now();
+  ws.send(JSON.stringify({Request:'sit_rapor', job:1, utc_from: now - PENCERE_MS, utc_till: now,
+    nid: rootId, tag: 77, val_lst: [{tag:'GSK_FP', opt:'last'}]}));
+}
+function kapat(){
+  clearInterval(sorguZamani); sorguZamani = null;
+  if(ws){ ws.onclose = null; try{ ws.close(); }catch(e){} ws = null; }
+  rootId = null;
+}
+function yenidenDene(sn){ clearTimeout(yenidenZamani); yenidenZamani = setTimeout(baglan, sn*1000); }
+
+function baglan(){
+  kapat();
+  if(location.protocol !== 'https:'){
+    durumYaz('açılamaz', 'Bu sayfa https:// ile başlayan bir adresten açılmalı (ör. GitHub Pages).');
+    return;
+  }
+  if(!ayar.kAdi || !ayar.sifre){ ayarAc(); return; }
+  durumYaz('bağlanıyor…');
+  try{ ws = new WebSocket(WSS); }catch(e){ durumYaz('yok', 'Bağlantı açılamadı'); yenidenDene(60); return; }
+  ws.binaryType = 'arraybuffer';
+  ws.onmessage = e => {
+    if(typeof e.data !== 'string'){
+      const r = rprsCoz(e.data);
+      if(r){
+        const t = Date.now();
+        for(const did in r) if(r[did] != null) okumalar[did] = {pct: r[did], t};
+        $('son').textContent = 'Son güncelleme: ' + saat(t);
+        durumYaz('açık'); ciz();
+      }
+      return;
+    }
+    let m; try{ m = JSON.parse(e.data); }catch(_){ return; }
+    if(m.ErrCode && m.ErrCode !== 0){
+      const giris = m.Request === 'usr_login';
+      durumYaz('hata', giris ? 'Giriş reddedildi — kullanıcı adı/şifreyi kontrol edin' : ('Sunucu hatası (' + m.ErrCode + ')'));
+      if(giris){ kapat(); ayarAc(); } return;
+    }
+    if(m.Request === 'usr_fedai'){
+      ws.send(JSON.stringify({Request:'usr_login', ComIdt:-1, UsrNam: ayar.kAdi, UsrPlt:'Mazot Panosu',
+        UsrPwd: ayar.sifre, AppMod:'V', Random: Date.now(), RndNum: fedaiToplam(m.fedai || '')}));
+    } else if(m.Request === 'usr_login'){
+      durumYaz('giriş yapıldı');
+    } else if(m.Request === 'node_list' && Array.isArray(m.NodeList) && rootId == null){
+      const kok = m.NodeList.find(n => n.parent === -1 && n.id > 0);
+      if(kok){ rootId = kok.id; sorguGonder(); sorguZamani = setInterval(sorguGonder, SORGU_SN*1000); }
+    }
+  };
+  ws.onerror = () => durumYaz('hata', 'Datakom bağlantı hatası');
+  ws.onclose = () => { durumYaz('koptu — 30 sn sonra tekrar'); rootId = null; clearInterval(sorguZamani); yenidenDene(30); };
+}
+
+// ---- Ayar penceresi ----
+function ayarAc(){
+  $('kAdi').value = ayar.kAdi || ''; $('sifre').value = ayar.sifre || '';
+  $('yesilMin').value = ayar.yesilMin; $('sariMin').value = ayar.sariMin;
+  if(!$('ayar').open) $('ayar').showModal();
+}
+$('ayarBtn').addEventListener('click', ayarAc);
+$('ayarForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const y = parseFloat($('yesilMin').value), s = parseFloat($('sariMin').value);
+  ayar = {kAdi: $('kAdi').value.trim(), sifre: $('sifre').value || ayar.sifre || '',
+          yesilMin: Number.isFinite(y) ? y : 50, sariMin: Number.isFinite(s) ? s : 25};
+  if(ayar.sariMin > ayar.yesilMin) [ayar.sariMin, ayar.yesilMin] = [ayar.yesilMin, ayar.sariMin];
+  sakla.yaz(ayar);
+  try{ sesCtx = sesCtx || new (window.AudioContext || window.webkitAudioContext)(); sesCtx.resume(); }catch(_){}
+  $('ayar').close(); cizgileriKoy(); ciz(); baglan();
+});
+$('tamEkran').addEventListener('click', () => {
+  try{ sesCtx = sesCtx || new (window.AudioContext || window.webkitAudioContext)(); sesCtx.resume(); }catch(_){}
+  const d = document.documentElement;
+  (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen?.())?.catch?.(() => {});
+});
+document.addEventListener('click', () => { try{ sesCtx && sesCtx.resume(); }catch(_){} });
+
+cizgileriKoy(); ciz();
+setInterval(ciz, 30000);
+baglan();
+}
+</script>
+</body>
+</html>
